@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Preis Kalkulator – Blechverarbeitung</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h2 { color: #003366; }
+    .container { display: flex; flex-wrap: wrap; }
+    .box { border: 1px solid #ccc; padding: 15px; margin: 10px; border-radius: 8px; width: 320px; }
+    label { display: block; margin-top: 8px; }
+    input { width: 100%; padding: 5px; margin-top: 2px; }
+    .result { font-weight: bold; margin-top: 10px; color: #006600; }
+    button { margin-top: 12px; padding: 8px 15px; }
+  </style>
+</head>
+<body>
+  <h2>Preis Kalkulator – Blechverarbeitung</h2>
+  <div class="container">
+    <div class="box">
+      <h3>Eingaben</h3>
+      <label>Materialpreis (€/m²): <input id="price" type="number" value="20"></label>
+      <label>Breite (mm): <input id="width" type="number" value="250"></label>
+      <label>Länge (mm): <input id="length" type="number" value="2800"></label>
+      <label>Alternative Fläche (m², optional): <input id="alt_area" type="number"></label>
+      <label>Zeit pro Teil (Minuten): <input id="time" type="number" value="10"></label>
+      <label>Stundenlohn (€/h): <input id="wage" type="number" value="30"></label>
+      <label>Gemeinkosten (%): <input id="overhead" type="number" value="15"></label>
+      <label>Gewinn (%): <input id="profit" type="number" value="20"></label>
+      <label>Stückzahl: <input id="qty" type="number" value="1"></label>
+      <button onclick="calculate()">Berechnen</button>
+    </div>
+    <div class="box">
+      <h3>Ergebnisse</h3>
+      <div id="results"></div>
+    </div>
+  </div>
+
+<script>
+function calculate() {
+  let price_m2 = parseFloat(document.getElementById("price").value) || 0;
+  let width_mm = parseFloat(document.getElementById("width").value) || 0;
+  let length_mm = parseFloat(document.getElementById("length").value) || 0;
+  let alt_area = parseFloat(document.getElementById("alt_area").value) || 0;
+  let time_min = parseFloat(document.getElementById("time").value) || 0;
+  let wage = parseFloat(document.getElementById("wage").value) || 0;
+  let overhead_pct = parseFloat(document.getElementById("overhead").value) || 0;
+  let profit_pct = parseFloat(document.getElementById("profit").value) || 0;
+  let qty = parseInt(document.getElementById("qty").value) || 1;
+
+  let area = alt_area > 0 ? alt_area : (width_mm/1000) * (length_mm/1000);
+  let material_cost = price_m2 * area;
+  let labor_hours = time_min / 60.0;
+  let labor_cost = wage * labor_hours;
+  let subtotal = material_cost + labor_cost;
+  let overhead = subtotal * overhead_pct / 100.0;
+  let cost_with_overhead = subtotal + overhead;
+  let profit = cost_with_overhead * profit_pct / 100.0;
+  let price_per_piece = cost_with_overhead + profit;
+  let total_price = price_per_piece * qty;
+
+  let html = `
+    Fläche: ${area.toFixed(4)} m²<br>
+    Materialkosten: € ${material_cost.toFixed(2)}<br>
+    Arbeitskosten: € ${labor_cost.toFixed(2)}<br>
+    Summe (Mat.+Arb.): € ${subtotal.toFixed(2)}<br>
+    Gemeinkosten: € ${overhead.toFixed(2)}<br>
+    Selbstkosten: € ${cost_with_overhead.toFixed(2)}<br>
+    Gewinn: € ${profit.toFixed(2)}<br>
+    Preis pro Stück: € ${price_per_piece.toFixed(2)}<br>
+    Gesamtpreis (${qty} Stk.): € ${total_price.toFixed(2)}
+  `;
+  document.getElementById("results").innerHTML = html;
+}
+</script>
+</body>
+</html>
